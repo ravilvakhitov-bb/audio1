@@ -1,583 +1,201 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!doctype html>
+<html lang="ru">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.3">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TG Audio</title>
+
+<style>
+.tg-audio4, .tg-audio4 *{
+  font-family:"Ubuntu",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans";
+  box-sizing:border-box;
+}
+
+.tg-audio4{
+  --bg:#F6E3B5;
+  --ink:#6E4700;
+  --ink2:rgba(110,71,0,.72);
+  --ring:#F5B315;
+  --wave:#B57A12;
+  --wavePlayed:#FFA800;
+
+  max-width:720px;
+  margin:auto;
+  border-radius:26px;
+  background:var(--bg);
+  padding:14px 16px 12px;
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  position:relative;
+  overflow:hidden;
+}
+
+.tg-audio4__avatarBtn{
+  flex:0 0 auto;
+  width:78px;height:78px;
+  border-radius:999px;
+  border:5px solid var(--ring);
+  background:#fff;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:0 10px 20px rgba(0,0,0,.10);
+  position:relative;
+  cursor:pointer;
+  user-select:none;
+}
+
+.tg-audio4__avatarIcon{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  pointer-events:none;
+}
+
+.tg-audio4__playTri{
+  width:0;height:0;
+  border-top:10px solid transparent;
+  border-bottom:10px solid transparent;
+  border-left:16px solid #fff;
+  margin-left:3px;
+}
+
+.tg-audio4.is-playing .tg-audio4__playTri{
+  width:18px;height:18px;
+  border:none;
+  position:relative;
+}
+
+.tg-audio4.is-playing .tg-audio4__playTri:before,
+.tg-audio4.is-playing .tg-audio4__playTri:after{
+  content:"";
+  position:absolute; top:0; bottom:0;
+  width:5px; border-radius:3px;
+  background:#fff;
+}
+.tg-audio4.is-playing .tg-audio4__playTri:before{ left:2px; }
+.tg-audio4.is-playing .tg-audio4__playTri:after{ right:2px; }
+
+.tg-audio4__right{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.tg-audio4__waveWrap{
+  position:relative;
+  width:100%;
+  height:54px;
+  border-radius:18px;
+  background:rgba(255,255,255,.28);
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.tg-audio4__canvas,
+.tg-audio4__canvasPlayed{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+.tg-audio4__canvasPlayed{
+  clip-path: inset(0 100% 0 0);
+}
+
+.tg-audio4__title{
+  font-size:18px;
+  font-weight:800;
+  color:var(--ink);
+}
+
+.tg-audio4__subtitle{
+  font-size:13px;
+  color:var(--ink2);
+}
+</style>
 </head>
-<body>
-<p class="p1">&lt;!-- =======================</p>
-<p class="p1">TG Audio Bubble — как в рефе + ваши правки</p>
-<p class="p1">✅ Play/Pause ВШИТ в аватар (клик по аватару)</p>
-<p class="p1">✅ Скорость в ПРАВОМ НИЖНЕМ углу</p>
-<p class="p1">✅ Название/описание в 2 строки ПОД аудио (не под аватаром)</p>
-<p class="p1">✅ Убрана общая длина аудио (показываем только текущую позицию)</p>
-<p class="p1">✅ Перемотка по волне + playhead + текущая секунда</p>
-<p class="p1">Менять только:</p>
-<p class="p1">- data-src (mp3)</p>
-<p class="p1">- data-title (строка 1)</p>
-<p class="p1">- data-subtitle (строка 2)</p>
-<p class="p1">- data-avatar (ссылка на аватар)</p>
-<p class="p1">======================= --&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div</p>
-<p class="p1"><span class="Apple-converted-space">  </span>class="tg-audio4"</p>
-<p class="p1"><span class="Apple-converted-space">  </span>data-src="https://fs.getcourse.ru/fileservice/file/download/a/44237/sc/9/h/51f2f7a3607463a39f9d573797032a0d.mp3"</p>
-<p class="p1"><span class="Apple-converted-space">  </span>data-title="эксперт по сертификации"</p>
-<p class="p1"><span class="Apple-converted-space">  </span>data-subtitle="краткое описание/подпись"</p>
-<p class="p1"><span class="Apple-converted-space">  </span>data-avatar="https://static.tildacdn.com/tild3731-6363-4532-a332-376463346362/photo_2026-02-09_150.webp"</p>
-<p class="p1">&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;style&gt;</p>
-<p class="p1">.tg-audio4, .tg-audio4 *{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-family:"Ubuntu",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans";</p>
-<p class="p1"><span class="Apple-converted-space">  </span>box-sizing:border-box;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">/* Bubble */</p>
-<p class="p1">.tg-audio4{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>--bg:#F6E3B5;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>--ink:#6E4700;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>--ink2:rgba(110,71,0,.72);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>--ring:#F5B315;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>--wave:#B57A12;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>--wavePlayed:#FFA800;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>width:100%;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-radius:26px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>padding:14px 16px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>display:flex;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>align-items:flex-start;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>gap:14px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:relative;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>overflow:hidden;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">/* Left: avatar with play */</p>
-<p class="p1">.tg-audio4__avatarBtn{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>flex:0 0 auto;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>width:78px;height:78px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-radius:999px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border:5px solid var(--ring);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:#fff;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background-size:cover;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background-position:center;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background-repeat:no-repeat;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>box-shadow:0 10px 20px rgba(0,0,0,.10);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:relative;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>cursor:pointer;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>user-select:none;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>outline:none;</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4__avatarBtn:active{ transform:scale(.99); }</p>
-<p class="p2"><br></p>
-<p class="p1">.tg-audio4__avatarOverlay{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:absolute;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>inset:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-radius:999px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:rgba(0,0,0,.22);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>opacity:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>transition:opacity .18s ease;</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4__avatarBtn:hover .tg-audio4__avatarOverlay{ opacity:1; }</p>
-<p class="p1">.tg-audio4.is-playing .tg-audio4__avatarOverlay{ opacity:.08; }</p>
-<p class="p2"><br></p>
-<p class="p1">/* Play/Pause icon inside avatar */</p>
-<p class="p1">.tg-audio4__avatarIcon{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:absolute;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>inset:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>display:grid;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>place-items:center;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>pointer-events:none;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">.tg-audio4__playTri{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>width:0;height:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-top:10px solid transparent;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-bottom:10px solid transparent;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-left:16px solid #fff;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>margin-left:3px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>filter:drop-shadow(0 6px 12px rgba(0,0,0,.25));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>opacity:.95;</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4.is-playing .tg-audio4__playTri{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>width:18px;height:18px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border:none;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>margin-left:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:relative;</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4.is-playing .tg-audio4__playTri:before,</p>
-<p class="p1">.tg-audio4.is-playing .tg-audio4__playTri:after{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>content:"";</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:absolute; top:0; bottom:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>width:5px; border-radius:3px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:#fff;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>filter:drop-shadow(0 6px 12px rgba(0,0,0,.25));</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4.is-playing .tg-audio4__playTri:before{ left:2px; }</p>
-<p class="p1">.tg-audio4.is-playing .tg-audio4__playTri:after{ right:2px; }</p>
-<p class="p2"><br></p>
-<p class="p1">/* Right column */</p>
-<p class="p1">.tg-audio4__right{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>flex:1 1 auto;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>min-width:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>display:flex;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>flex-direction:column;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>gap:8px;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">/* Wave row: time left + wave (full width) */</p>
-<p class="p1">.tg-audio4__waveRow{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>display:flex;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>align-items:center;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>gap:12px;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">.tg-audio4__time{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>color:var(--ink2);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-size:12px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>white-space:nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-variant-numeric:tabular-nums;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>min-width:42px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>text-align:left;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">/* Wave */</p>
-<p class="p1">.tg-audio4__waveWrap{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:relative;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>width:100%;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>height:54px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-radius:18px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:rgba(255,255,255,.28);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border:1px solid rgba(0,0,0,.06);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>overflow:hidden;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>cursor:pointer;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>touch-action:none;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">.tg-audio4__canvas,</p>
-<p class="p1">.tg-audio4__canvasPlayed{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:absolute;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>inset:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>width:100%;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>height:100%;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>display:block;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">.tg-audio4__canvasPlayed{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>clip-path: inset(0 100% 0 0);</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">/* Playhead + stamp */</p>
-<p class="p1">.tg-audio4__playhead{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:absolute;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>top:8px; bottom:8px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>width:3px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-radius:4px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:rgba(255,255,255,.88);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>left:0%;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>transform:translateX(-1px);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>box-shadow:0 0 0 8px rgba(255,255,255,.18);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>pointer-events:none;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>opacity:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>transition:opacity .15s ease;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">.tg-audio4__stamp{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>position:absolute;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>top:8px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>transform:translateX(-50%);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>padding:4px 7px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-radius:999px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-size:12px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>line-height:1;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>color:#fff;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:rgba(110,71,0,.75);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border:1px solid rgba(255,255,255,.18);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-variant-numeric:tabular-nums;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>pointer-events:none;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>white-space:nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>opacity:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>transition:opacity .15s ease;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">.tg-audio4__waveWrap:hover .tg-audio4__playhead,</p>
-<p class="p1">.tg-audio4__waveWrap:hover .tg-audio4__stamp,</p>
-<p class="p1">.tg-audio4.is-playing .tg-audio4__playhead,</p>
-<p class="p1">.tg-audio4.is-playing .tg-audio4__stamp,</p>
-<p class="p1">.tg-audio4.is-dragging .tg-audio4__playhead,</p>
-<p class="p1">.tg-audio4.is-dragging .tg-audio4__stamp{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>opacity:1;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">/* Under wave: text (2 lines) + speed bottom-right */</p>
-<p class="p1">.tg-audio4__under{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>display:flex;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>align-items:flex-end;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>justify-content:space-between;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>gap:10px;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">.tg-audio4__text{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>min-width:0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>display:flex;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>flex-direction:column;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>gap:2px;</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4__title{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>color:var(--ink);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-size:18px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>line-height:1.1;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-weight:800;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>letter-spacing:.2px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>white-space:nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>overflow:hidden;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>text-overflow:ellipsis;</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4__subtitle{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>color:var(--ink2);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-size:13px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>line-height:1.15;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>white-space:nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>overflow:hidden;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>text-overflow:ellipsis;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">/* Speed (right bottom) */</p>
-<p class="p1">.tg-audio4__speed{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>display:flex;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>align-items:center;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>gap:6px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>user-select:none;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>flex:0 0 auto;</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4__speed button{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border:none;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:transparent;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>color:var(--ink2);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>padding:4px 6px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>border-radius:10px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>cursor:pointer;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>transition:background .2s ease, color .2s ease;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>font-size:12px;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>line-height:1;</p>
-<p class="p1">}</p>
-<p class="p1">.tg-audio4__speed button:hover{ background:rgba(0,0,0,.06); color:var(--ink); }</p>
-<p class="p1">.tg-audio4__speed button.is-active{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>background:rgba(255,168,0,.22);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>color:var(--ink);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>outline:1px solid rgba(181,122,18,.25);</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">@media (max-width:640px){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tg-audio4{ border-radius:22px; padding:12px 12px 10px; gap:12px; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tg-audio4__avatarBtn{ width:70px;height:70px; border-width:4px; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tg-audio4__waveWrap{ height:50px; border-radius:16px; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tg-audio4__title{ font-size:16px; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tg-audio4__subtitle{ font-size:12px; }</p>
-<p class="p1">}</p>
-<p class="p1">&lt;/style&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;script&gt;</p>
-<p class="p1">(() =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const fmt = (sec) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (!isFinite(sec)) return "00:00";</p>
-<p class="p1"><span class="Apple-converted-space">    </span>sec = Math.max(0, Math.floor(sec));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const h = Math.floor(sec / 3600);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const m = Math.floor((sec - h * 3600) / 60);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const s = sec - h * 3600 - m * 60;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const mm = String(m).padStart(2, "0");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ss = String(s).padStart(2, "0");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return h &gt; 0 ? `${String(h).padStart(2,"0")}:${mm}:${ss}` : `${mm}:${ss}`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const stopAllExcept = (exceptHost) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll(".tg-audio4").forEach(h =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (h !== exceptHost &amp;&amp; h._tg4 &amp;&amp; !h._tg4.audio.paused) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>h._tg4.audio.pause();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>h.classList.remove("is-playing");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const fixedPeaks = (count, seed = 7) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let s = seed &gt;&gt;&gt; 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const rnd = () =&gt; (s = (s * 1664525 + 1013904223) &gt;&gt;&gt; 0) / 4294967296;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const arr = new Array(count);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>for (let i = 0; i &lt; count; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const t = i / (count - 1);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const shape = 0.55 + 0.35 * Math.sin(t * Math.PI) + 0.12 * Math.sin(t * Math.PI * 3);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const noise = (rnd() - 0.5) * 0.20;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>arr[i] = Math.max(0.08, Math.min(0.98, shape + noise));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return arr;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const decodePeaksFromUrl = async (url, bars) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const res = await fetch(url, { mode: "cors" });</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (!res.ok) throw new Error("fetch_failed");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const buf = await res.arrayBuffer();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const AC = window.AudioContext || window.webkitAudioContext;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ctx = new AC();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const audioBuf = await new Promise((resolve, reject) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.decodeAudioData(buf, resolve, reject);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>try { await ctx.close(); } catch(_) {}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const channel = audioBuf.getChannelData(0);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const len = channel.length;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const block = Math.floor(len / bars);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const peaks = new Array(bars).fill(0);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>for (let i = 0; i &lt; bars; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const start = i * block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const end = i === bars - 1 ? len : start + block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let max = 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>for (let j = start; j &lt; end; j += 10) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const v = Math.abs(channel[j]);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (v &gt; max) max = v;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>peaks[i] = Math.max(0.06, Math.min(0.98, max));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const m = Math.max(...peaks);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (m &gt; 0) for (let i = 0; i &lt; peaks.length; i++) peaks[i] = Math.max(0.06, peaks[i] / m);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return peaks;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const drawWaveFullWidth = (canvas, peaks, { played = false } = {}) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const rect = canvas.getBoundingClientRect();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const w = Math.max(1, Math.floor(rect.width * dpr));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const h = Math.max(1, Math.floor(rect.height * dpr));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>canvas.width = w;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>canvas.height = h;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ctx = canvas.getContext("2d");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>ctx.clearRect(0, 0, w, h);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const host = canvas.closest(".tg-audio4");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const cs = getComputedStyle(host);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const col = played ? cs.getPropertyValue("--wavePlayed").trim() : cs.getPropertyValue("--wave").trim();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>ctx.fillStyle = col;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const bars = peaks.length;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const minBarW = Math.max(2, Math.floor(2 * dpr));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const maxBarW = Math.max(minBarW, Math.floor(5 * dpr));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const minGap<span class="Apple-converted-space">  </span>= Math.max(1, Math.floor(1 * dpr));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const maxGap<span class="Apple-converted-space">  </span>= Math.max(minGap, Math.floor(6 * dpr));</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let barW = maxBarW;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let gap = maxGap;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const solveGap = (barW0) =&gt; (w - bars * barW0) / (bars - 1);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let g1 = solveGap(barW);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (g1 &gt;= minGap &amp;&amp; g1 &lt;= maxGap) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap = g1;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap = Math.min(maxGap, Math.max(minGap, g1));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>barW = (w - (bars - 1) * gap) / bars;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>barW = Math.min(maxBarW, Math.max(minBarW, barW));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap = (w - bars * barW) / (bars - 1);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap = Math.max(minGap, gap);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let x = 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const mid = h / 2;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const radius = Math.floor(7 * dpr);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>for (let i = 0; i &lt; bars; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const p = peaks[i];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const hh = Math.max(3 * dpr, p * (h * 0.72));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const y = Math.floor(mid - hh / 2);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const ww = Math.max(1, Math.floor(barW));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const xx = Math.floor(x);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const rr = Math.min(radius, ww/2, hh/2);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.beginPath();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.moveTo(xx + rr, y);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.lineTo(xx + ww - rr, y);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.quadraticCurveTo(xx + ww, y, xx + ww, y + rr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.lineTo(xx + ww, y + hh - rr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.quadraticCurveTo(xx + ww, y + hh, xx + ww - rr, y + hh);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.lineTo(xx + rr, y + hh);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.quadraticCurveTo(xx, y + hh, xx, y + hh - rr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.lineTo(xx, y + rr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.quadraticCurveTo(xx, y, xx + rr, y);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.closePath();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ctx.fill();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>x += barW + gap;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll(".tg-audio4").forEach(async (host) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const src = host.getAttribute("data-src");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const title = host.getAttribute("data-title") || "Название";</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const subtitle = host.getAttribute("data-subtitle") || "";</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const avatar = host.getAttribute("data-avatar") || "";</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const BARS = 78;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>host.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;audio preload="metadata" src="${src}"&gt;&lt;/audio&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="tg-audio4__avatarBtn" role="button" aria-label="Play/Pause" tabindex="0"</p>
-<p class="p1"><span class="Apple-converted-space">           </span>style="background-image:url('${avatar}')"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="tg-audio4__avatarOverlay"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="tg-audio4__avatarIcon"&gt;&lt;div class="tg-audio4__playTri"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="tg-audio4__right"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="tg-audio4__waveRow"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="tg-audio4__time"&gt;00:00&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="tg-audio4__waveWrap" aria-label="Seek"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;canvas class="tg-audio4__canvas"&gt;&lt;/canvas&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;canvas class="tg-audio4__canvasPlayed"&gt;&lt;/canvas&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="tg-audio4__playhead"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="tg-audio4__stamp"&gt;00:00&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="tg-audio4__under"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="tg-audio4__text"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="tg-audio4__title"&gt;${title}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="tg-audio4__subtitle"&gt;${subtitle}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="tg-audio4__speed" aria-label="Speed"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" data-rate="1" class="is-active"&gt;1x&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" data-rate="1.5"&gt;1.5x&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" data-rate="2"&gt;2x&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const audio = host.querySelector("audio");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const avatarBtn = host.querySelector(".tg-audio4__avatarBtn");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const timeEl = host.querySelector(".tg-audio4__time");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const wrap = host.querySelector(".tg-audio4__waveWrap");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const canvas = host.querySelector(".tg-audio4__canvas");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const canvasPlayed = host.querySelector(".tg-audio4__canvasPlayed");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const playhead = host.querySelector(".tg-audio4__playhead");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const stamp = host.querySelector(".tg-audio4__stamp");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const speedBtns = [...host.querySelectorAll(".tg-audio4__speed button")];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let peaks;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>try { peaks = await decodePeaksFromUrl(src, BARS); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>catch { peaks = fixedPeaks(BARS, 7); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const updateUI = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const cur = audio.currentTime || 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>timeEl.textContent = fmt(cur);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const dur = audio.duration || 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const p = dur &gt; 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const pct = (p * 100).toFixed(3) + "%";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>canvasPlayed.style.clipPath = `inset(0 ${100 - p*100}% 0 0)`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>playhead.style.left = pct;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>stamp.textContent = fmt(cur);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stamp.style.left = pct;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const rect = wrap.getBoundingClientRect();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const x = p * rect.width;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const pad = 30;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (x &lt; pad) stamp.style.transform = "translateX(0)";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>else if (x &gt; rect.width - pad) stamp.style.transform = "translateX(-100%)";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>else stamp.style.transform = "translateX(-50%)";</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const redraw = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>drawWaveFullWidth(canvas, peaks, { played:false });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>drawWaveFullWidth(canvasPlayed, peaks, { played:true });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>updateUI();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const seekByClientX = (clientX) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const rect = wrap.getBoundingClientRect();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const x = Math.max(0, Math.min(rect.width, clientX - rect.left));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const p = rect.width ? (x / rect.width) : 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (isFinite(audio.duration) &amp;&amp; audio.duration &gt; 0) audio.currentTime = p * audio.duration;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>updateUI();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let dragging = false;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>wrap.addEventListener("pointerdown", (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>dragging = true;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>host.classList.add("is-dragging");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>wrap.setPointerCapture?.(e.pointerId);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>seekByClientX(e.clientX);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>wrap.addEventListener("pointermove", (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!dragging) return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>seekByClientX(e.clientX);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener("pointerup", (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!dragging) return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>dragging = false;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>host.classList.remove("is-dragging");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>try { wrap.releasePointerCapture?.(e.pointerId); } catch(_) {}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const toggle = async () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (audio.paused) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>stopAllExcept(host);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>try { await audio.play(); host.classList.add("is-playing"); } catch(_) {}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>audio.pause();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>host.classList.remove("is-playing");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>updateUI();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>avatarBtn.addEventListener("click", toggle);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>avatarBtn.addEventListener("keydown", (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>speedBtns.forEach((b) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>b.addEventListener("click", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>speedBtns.forEach(x =&gt; x.classList.remove("is-active"));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>b.classList.add("is-active");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>audio.playbackRate = parseFloat(b.dataset.rate) || 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>audio.addEventListener("loadedmetadata", updateUI);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>audio.addEventListener("timeupdate", updateUI);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>audio.addEventListener("ended", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>host.classList.remove("is-playing");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>audio.currentTime = 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>updateUI();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>audio.addEventListener("pause", () =&gt; { host.classList.remove("is-playing"); updateUI(); });</p>
-<p class="p1"><span class="Apple-converted-space">    </span>audio.addEventListener("play",<span class="Apple-converted-space">  </span>() =&gt; { host.classList.add("is-playing"); updateUI(); });</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ro = new ResizeObserver(() =&gt; redraw());</p>
-<p class="p1"><span class="Apple-converted-space">    </span>ro.observe(wrap);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>redraw();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>host._tg4 = { audio, redraw, updateUI };</p>
-<p class="p1"><span class="Apple-converted-space">  </span>});</p>
-<p class="p1">})();</p>
-<p class="p1">&lt;/script&gt;</p>
+
+<body style="margin:0;padding:40px;background:#f2f2f2;">
+
+<div
+  class="tg-audio4"
+  data-src="https://fs.getcourse.ru/fileservice/file/download/a/44237/sc/9/h/51f2f7a3607463a39f9d573797032a0d.mp3"
+  data-title="эксперт по сертификации"
+  data-subtitle="краткое описание"
+  data-avatar="https://static.tildacdn.com/tild3731-6363-4532-a332-376463346362/photo_2026-02-09_150.webp"
+></div>
+
+<script>
+document.querySelectorAll(".tg-audio4").forEach(host => {
+  const src = host.dataset.src;
+  const title = host.dataset.title;
+  const subtitle = host.dataset.subtitle;
+  const avatar = host.dataset.avatar;
+
+  host.innerHTML = `
+    <audio src="${src}"></audio>
+    <div class="tg-audio4__avatarBtn" style="background-image:url('${avatar}')">
+      <div class="tg-audio4__avatarIcon"><div class="tg-audio4__playTri"></div></div>
+    </div>
+    <div class="tg-audio4__right">
+      <div class="tg-audio4__waveWrap">
+        <canvas class="tg-audio4__canvas"></canvas>
+        <canvas class="tg-audio4__canvasPlayed"></canvas>
+      </div>
+      <div class="tg-audio4__title">${title}</div>
+      <div class="tg-audio4__subtitle">${subtitle}</div>
+    </div>
+  `;
+
+  const audio = host.querySelector("audio");
+  const btn = host.querySelector(".tg-audio4__avatarBtn");
+  const canvas = host.querySelector(".tg-audio4__canvas");
+  const canvasPlayed = host.querySelector(".tg-audio4__canvasPlayed");
+  const wrap = host.querySelector(".tg-audio4__waveWrap");
+
+  const draw = (played = false) => {
+    const ctx = (played ? canvasPlayed : canvas).getContext("2d");
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    canvas.width = canvasPlayed.width = w;
+    canvas.height = canvasPlayed.height = h;
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = played ? "#FFA800" : "#B57A12";
+    const bars = 60;
+    const barW = w / bars;
+    for(let i=0;i<bars;i++){
+      const barH = Math.random()*h*0.6+5;
+      ctx.fillRect(i*barW, (h-barH)/2, barW-2, barH);
+    }
+  };
+
+  draw(false);
+  draw(true);
+
+  const update = () => {
+    const p = audio.currentTime / audio.duration;
+    canvasPlayed.style.clipPath = `inset(0 ${100-p*100}% 0 0)`;
+  };
+
+  btn.onclick = () => {
+    if(audio.paused){
+      audio.play();
+      host.classList.add("is-playing");
+    } else {
+      audio.pause();
+      host.classList.remove("is-playing");
+    }
+  };
+
+  audio.addEventListener("timeupdate", update);
+});
+</script>
+
 </body>
 </html>
