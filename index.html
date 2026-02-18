@@ -1,201 +1,581 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TG Audio</title>
-
-<style>
-.tg-audio4, .tg-audio4 *{
-  font-family:"Ubuntu",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans";
-  box-sizing:border-box;
-}
-
-.tg-audio4{
-  --bg:#F6E3B5;
-  --ink:#6E4700;
-  --ink2:rgba(110,71,0,.72);
-  --ring:#F5B315;
-  --wave:#B57A12;
-  --wavePlayed:#FFA800;
-
-  max-width:720px;
-  margin:auto;
-  border-radius:26px;
-  background:var(--bg);
-  padding:14px 16px 12px;
-  display:flex;
-  align-items:flex-start;
-  gap:14px;
-  position:relative;
-  overflow:hidden;
-}
-
-.tg-audio4__avatarBtn{
-  flex:0 0 auto;
-  width:78px;height:78px;
-  border-radius:999px;
-  border:5px solid var(--ring);
-  background:#fff;
-  background-size:cover;
-  background-position:center;
-  background-repeat:no-repeat;
-  box-shadow:0 10px 20px rgba(0,0,0,.10);
-  position:relative;
-  cursor:pointer;
-  user-select:none;
-}
-
-.tg-audio4__avatarIcon{
-  position:absolute;
-  inset:0;
-  display:grid;
-  place-items:center;
-  pointer-events:none;
-}
-
-.tg-audio4__playTri{
-  width:0;height:0;
-  border-top:10px solid transparent;
-  border-bottom:10px solid transparent;
-  border-left:16px solid #fff;
-  margin-left:3px;
-}
-
-.tg-audio4.is-playing .tg-audio4__playTri{
-  width:18px;height:18px;
-  border:none;
-  position:relative;
-}
-
-.tg-audio4.is-playing .tg-audio4__playTri:before,
-.tg-audio4.is-playing .tg-audio4__playTri:after{
-  content:"";
-  position:absolute; top:0; bottom:0;
-  width:5px; border-radius:3px;
-  background:#fff;
-}
-.tg-audio4.is-playing .tg-audio4__playTri:before{ left:2px; }
-.tg-audio4.is-playing .tg-audio4__playTri:after{ right:2px; }
-
-.tg-audio4__right{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-
-.tg-audio4__waveWrap{
-  position:relative;
-  width:100%;
-  height:54px;
-  border-radius:18px;
-  background:rgba(255,255,255,.28);
-  overflow:hidden;
-  cursor:pointer;
-}
-
-.tg-audio4__canvas,
-.tg-audio4__canvasPlayed{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-}
-
-.tg-audio4__canvasPlayed{
-  clip-path: inset(0 100% 0 0);
-}
-
-.tg-audio4__title{
-  font-size:18px;
-  font-weight:800;
-  color:var(--ink);
-}
-
-.tg-audio4__subtitle{
-  font-size:13px;
-  color:var(--ink2);
-}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TG Audio Bubble — tg-audio4</title>
 </head>
 
-<body style="margin:0;padding:40px;background:#f2f2f2;">
+<body style="margin:0; padding:24px; background:#f2f2f2;">
 
-<div
-  class="tg-audio4"
-  data-src="https://fs.getcourse.ru/fileservice/file/download/a/44237/sc/9/h/51f2f7a3607463a39f9d573797032a0d.mp3"
-  data-title="эксперт по сертификации"
-  data-subtitle="краткое описание"
-  data-avatar="https://static.tildacdn.com/tild3731-6363-4532-a332-376463346362/photo_2026-02-09_150.webp"
-></div>
+  <!-- =======================
+  TG Audio Bubble — как в рефе + ваши правки
+  ✅ Play/Pause ВШИТ в аватар (клик по аватару)
+  ✅ Скорость в ПРАВОМ НИЖНЕМ углу
+  ✅ Название/описание в 2 строки ПОД аудио (не под аватаром)
+  ✅ Убрана общая длина аудио (показываем только текущую позицию)
+  ✅ Перемотка по волне + playhead + текущая секунда
+  Менять только:
+  - data-src (mp3)
+  - data-title (строка 1)
+  - data-subtitle (строка 2)
+  - data-avatar (ссылка на аватар)
+  ======================= -->
 
-<script>
-document.querySelectorAll(".tg-audio4").forEach(host => {
-  const src = host.dataset.src;
-  const title = host.dataset.title;
-  const subtitle = host.dataset.subtitle;
-  const avatar = host.dataset.avatar;
+  <div
+    class="tg-audio4"
+    data-src="https://fs.getcourse.ru/fileservice/file/download/a/44237/sc/9/h/51f2f7a3607463a39f9d573797032a0d.mp3"
+    data-title="эксперт по сертификации"
+    data-subtitle="краткое описание/подпись"
+    data-avatar="https://static.tildacdn.com/tild3731-6363-4532-a332-376463346362/photo_2026-02-09_150.webp"
+  ></div>
 
-  host.innerHTML = `
-    <audio src="${src}"></audio>
-    <div class="tg-audio4__avatarBtn" style="background-image:url('${avatar}')">
-      <div class="tg-audio4__avatarIcon"><div class="tg-audio4__playTri"></div></div>
-    </div>
-    <div class="tg-audio4__right">
-      <div class="tg-audio4__waveWrap">
-        <canvas class="tg-audio4__canvas"></canvas>
-        <canvas class="tg-audio4__canvasPlayed"></canvas>
-      </div>
-      <div class="tg-audio4__title">${title}</div>
-      <div class="tg-audio4__subtitle">${subtitle}</div>
-    </div>
-  `;
+  <style>
+  .tg-audio4, .tg-audio4 *{
+    font-family:"Ubuntu",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans";
+    box-sizing:border-box;
+  }
 
-  const audio = host.querySelector("audio");
-  const btn = host.querySelector(".tg-audio4__avatarBtn");
-  const canvas = host.querySelector(".tg-audio4__canvas");
-  const canvasPlayed = host.querySelector(".tg-audio4__canvasPlayed");
-  const wrap = host.querySelector(".tg-audio4__waveWrap");
+  /* Bubble */
+  .tg-audio4{
+    --bg:#F6E3B5;
+    --ink:#6E4700;
+    --ink2:rgba(110,71,0,.72);
+    --ring:#F5B315;
 
-  const draw = (played = false) => {
-    const ctx = (played ? canvasPlayed : canvas).getContext("2d");
-    const rect = canvas.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
-    canvas.width = canvasPlayed.width = w;
-    canvas.height = canvasPlayed.height = h;
-    ctx.clearRect(0,0,w,h);
-    ctx.fillStyle = played ? "#FFA800" : "#B57A12";
-    const bars = 60;
-    const barW = w / bars;
-    for(let i=0;i<bars;i++){
-      const barH = Math.random()*h*0.6+5;
-      ctx.fillRect(i*barW, (h-barH)/2, barW-2, barH);
-    }
-  };
+    --wave:#B57A12;
+    --wavePlayed:#FFA800;
 
-  draw(false);
-  draw(true);
+    width:min(920px, 100%);
+    margin:0 auto;
+    border-radius:26px;
+    background:var(--bg);
+    padding:14px 16px 12px;
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    position:relative;
+    overflow:hidden;
+  }
 
-  const update = () => {
-    const p = audio.currentTime / audio.duration;
-    canvasPlayed.style.clipPath = `inset(0 ${100-p*100}% 0 0)`;
-  };
+  /* Left: avatar with play */
+  .tg-audio4__avatarBtn{
+    flex:0 0 auto;
+    width:78px;height:78px;
+    border-radius:999px;
+    border:5px solid var(--ring);
+    background:#fff;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    box-shadow:0 10px 20px rgba(0,0,0,.10);
+    position:relative;
+    cursor:pointer;
+    user-select:none;
+    outline:none;
+  }
+  .tg-audio4__avatarBtn:active{ transform:scale(.99); }
 
-  btn.onclick = () => {
-    if(audio.paused){
-      audio.play();
-      host.classList.add("is-playing");
-    } else {
-      audio.pause();
-      host.classList.remove("is-playing");
-    }
-  };
+  .tg-audio4__avatarOverlay{
+    position:absolute;
+    inset:0;
+    border-radius:999px;
+    background:rgba(0,0,0,.22);
+    opacity:0;
+    transition:opacity .18s ease;
+  }
+  .tg-audio4__avatarBtn:hover .tg-audio4__avatarOverlay{ opacity:1; }
+  .tg-audio4.is-playing .tg-audio4__avatarOverlay{ opacity:.08; }
 
-  audio.addEventListener("timeupdate", update);
-});
-</script>
+  /* Play/Pause icon inside avatar */
+  .tg-audio4__avatarIcon{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    pointer-events:none;
+  }
+
+  .tg-audio4__playTri{
+    width:0;height:0;
+    border-top:10px solid transparent;
+    border-bottom:10px solid transparent;
+    border-left:16px solid #fff;
+    margin-left:3px;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.25));
+    opacity:.95;
+  }
+  .tg-audio4.is-playing .tg-audio4__playTri{
+    width:18px;height:18px;
+    border:none;
+    margin-left:0;
+    position:relative;
+  }
+  .tg-audio4.is-playing .tg-audio4__playTri:before,
+  .tg-audio4.is-playing .tg-audio4__playTri:after{
+    content:"";
+    position:absolute; top:0; bottom:0;
+    width:5px; border-radius:3px;
+    background:#fff;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.25));
+  }
+  .tg-audio4.is-playing .tg-audio4__playTri:before{ left:2px; }
+  .tg-audio4.is-playing .tg-audio4__playTri:after{ right:2px; }
+
+  /* Right column */
+  .tg-audio4__right{
+    flex:1 1 auto;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  /* Wave row: time left + wave (full width) */
+  .tg-audio4__waveRow{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .tg-audio4__time{
+    color:var(--ink2);
+    font-size:12px;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+    min-width:42px;
+    text-align:left;
+  }
+
+  /* Wave */
+  .tg-audio4__waveWrap{
+    position:relative;
+    width:100%;
+    height:54px;
+    border-radius:18px;
+    background:rgba(255,255,255,.28);
+    border:1px solid rgba(0,0,0,.06);
+    overflow:hidden;
+    cursor:pointer;
+    touch-action:none;
+  }
+
+  .tg-audio4__canvas,
+  .tg-audio4__canvasPlayed{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+  }
+
+  .tg-audio4__canvasPlayed{
+    clip-path: inset(0 100% 0 0);
+  }
+
+  /* Playhead + stamp */
+  .tg-audio4__playhead{
+    position:absolute;
+    top:8px; bottom:8px;
+    width:3px;
+    border-radius:4px;
+    background:rgba(255,255,255,.88);
+    left:0%;
+    transform:translateX(-1px);
+    box-shadow:0 0 0 8px rgba(255,255,255,.18);
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+
+  .tg-audio4__stamp{
+    position:absolute;
+    top:8px;
+    transform:translateX(-50%);
+    padding:4px 7px;
+    border-radius:999px;
+    font-size:12px;
+    line-height:1;
+    color:#fff;
+    background:rgba(110,71,0,.75);
+    border:1px solid rgba(255,255,255,.18);
+    font-variant-numeric:tabular-nums;
+    pointer-events:none;
+    white-space:nowrap;
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+
+  .tg-audio4__waveWrap:hover .tg-audio4__playhead,
+  .tg-audio4__waveWrap:hover .tg-audio4__stamp,
+  .tg-audio4.is-playing .tg-audio4__playhead,
+  .tg-audio4.is-playing .tg-audio4__stamp,
+  .tg-audio4.is-dragging .tg-audio4__playhead,
+  .tg-audio4.is-dragging .tg-audio4__stamp{
+    opacity:1;
+  }
+
+  /* Under wave: text (2 lines) + speed bottom-right */
+  .tg-audio4__under{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .tg-audio4__text{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .tg-audio4__title{
+    color:var(--ink);
+    font-size:18px;
+    line-height:1.1;
+    font-weight:800;
+    letter-spacing:.2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .tg-audio4__subtitle{
+    color:var(--ink2);
+    font-size:13px;
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  /* Speed (right bottom) */
+  .tg-audio4__speed{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    user-select:none;
+    flex:0 0 auto;
+  }
+  .tg-audio4__speed button{
+    border:none;
+    background:transparent;
+    color:var(--ink2);
+    padding:4px 6px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+    font-size:12px;
+    line-height:1;
+  }
+  .tg-audio4__speed button:hover{ background:rgba(0,0,0,.06); color:var(--ink); }
+  .tg-audio4__speed button.is-active{
+    background:rgba(255,168,0,.22);
+    color:var(--ink);
+    outline:1px solid rgba(181,122,18,.25);
+  }
+
+  @media (max-width:640px){
+    .tg-audio4{ border-radius:22px; padding:12px 12px 10px; gap:12px; }
+    .tg-audio4__avatarBtn{ width:70px;height:70px; border-width:4px; }
+    .tg-audio4__waveWrap{ height:50px; border-radius:16px; }
+    .tg-audio4__title{ font-size:16px; }
+    .tg-audio4__subtitle{ font-size:12px; }
+  }
+  </style>
+
+  <script>
+  (() => {
+    const fmt = (sec) => {
+      if (!isFinite(sec)) return "00:00";
+      sec = Math.max(0, Math.floor(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec - h * 3600) / 60);
+      const s = sec - h * 3600 - m * 60;
+      const mm = String(m).padStart(2, "0");
+      const ss = String(s).padStart(2, "0");
+      return h > 0 ? `${String(h).padStart(2,"0")}:${mm}:${ss}` : `${mm}:${ss}`;
+    };
+
+    const stopAllExcept = (exceptHost) => {
+      document.querySelectorAll(".tg-audio4").forEach(h => {
+        if (h !== exceptHost && h._tg4 && !h._tg4.audio.paused) {
+          h._tg4.audio.pause();
+          h.classList.remove("is-playing");
+        }
+      });
+    };
+
+    const fixedPeaks = (count, seed = 7) => {
+      let s = seed >>> 0;
+      const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const arr = new Array(count);
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1);
+        const shape = 0.55 + 0.35 * Math.sin(t * Math.PI) + 0.12 * Math.sin(t * Math.PI * 3);
+        const noise = (rnd() - 0.5) * 0.20;
+        arr[i] = Math.max(0.08, Math.min(0.98, shape + noise));
+      }
+      return arr;
+    };
+
+    const decodePeaksFromUrl = async (url, bars) => {
+      const res = await fetch(url, { mode: "cors" });
+      if (!res.ok) throw new Error("fetch_failed");
+      const buf = await res.arrayBuffer();
+
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const audioBuf = await new Promise((resolve, reject) => {
+        ctx.decodeAudioData(buf, resolve, reject);
+      });
+      try { await ctx.close(); } catch(_) {}
+
+      const channel = audioBuf.getChannelData(0);
+      const len = channel.length;
+      const block = Math.floor(len / bars);
+      const peaks = new Array(bars).fill(0);
+
+      for (let i = 0; i < bars; i++) {
+        const start = i * block;
+        const end = i === bars - 1 ? len : start + block;
+        let max = 0;
+        for (let j = start; j < end; j += 10) {
+          const v = Math.abs(channel[j]);
+          if (v > max) max = v;
+        }
+        peaks[i] = Math.max(0.06, Math.min(0.98, max));
+      }
+
+      const m = Math.max(...peaks);
+      if (m > 0) for (let i = 0; i < peaks.length; i++) peaks[i] = Math.max(0.06, peaks[i] / m);
+      return peaks;
+    };
+
+    const drawWaveFullWidth = (canvas, peaks, { played = false } = {}) => {
+      const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width * dpr));
+      const h = Math.max(1, Math.floor(rect.height * dpr));
+      canvas.width = w;
+      canvas.height = h;
+
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+
+      const host = canvas.closest(".tg-audio4");
+      const cs = getComputedStyle(host);
+      const col = played ? cs.getPropertyValue("--wavePlayed").trim() : cs.getPropertyValue("--wave").trim();
+      ctx.fillStyle = col;
+
+      const bars = peaks.length;
+
+      const minBarW = Math.max(2, Math.floor(2 * dpr));
+      const maxBarW = Math.max(minBarW, Math.floor(5 * dpr));
+      const minGap  = Math.max(1, Math.floor(1 * dpr));
+      const maxGap  = Math.max(minGap, Math.floor(6 * dpr));
+
+      let barW = maxBarW;
+      let gap = maxGap;
+
+      const solveGap = (barW0) => (w - bars * barW0) / (bars - 1);
+
+      let g1 = solveGap(barW);
+      if (g1 >= minGap && g1 <= maxGap) {
+        gap = g1;
+      } else {
+        gap = Math.min(maxGap, Math.max(minGap, g1));
+        barW = (w - (bars - 1) * gap) / bars;
+        barW = Math.min(maxBarW, Math.max(minBarW, barW));
+        gap = (w - bars * barW) / (bars - 1);
+        gap = Math.max(minGap, gap);
+      }
+
+      let x = 0;
+      const mid = h / 2;
+      const radius = Math.floor(7 * dpr);
+
+      for (let i = 0; i < bars; i++) {
+        const p = peaks[i];
+        const hh = Math.max(3 * dpr, p * (h * 0.72));
+        const y = Math.floor(mid - hh / 2);
+
+        const ww = Math.max(1, Math.floor(barW));
+        const xx = Math.floor(x);
+
+        const rr = Math.min(radius, ww/2, hh/2);
+        ctx.beginPath();
+        ctx.moveTo(xx + rr, y);
+        ctx.lineTo(xx + ww - rr, y);
+        ctx.quadraticCurveTo(xx + ww, y, xx + ww, y + rr);
+        ctx.lineTo(xx + ww, y + hh - rr);
+        ctx.quadraticCurveTo(xx + ww, y + hh, xx + ww - rr, y + hh);
+        ctx.lineTo(xx + rr, y + hh);
+        ctx.quadraticCurveTo(xx, y + hh, xx, y + hh - rr);
+        ctx.lineTo(xx, y + rr);
+        ctx.quadraticCurveTo(xx, y, xx + rr, y);
+        ctx.closePath();
+        ctx.fill();
+
+        x += barW + gap;
+      }
+    };
+
+    document.querySelectorAll(".tg-audio4").forEach(async (host) => {
+      const src = host.getAttribute("data-src");
+      const title = host.getAttribute("data-title") || "Название";
+      const subtitle = host.getAttribute("data-subtitle") || "";
+      const avatar = host.getAttribute("data-avatar") || "";
+      const BARS = 78;
+
+      host.innerHTML = `
+        <audio preload="metadata" src="${src}"></audio>
+
+        <div class="tg-audio4__avatarBtn" role="button" aria-label="Play/Pause" tabindex="0"
+             style="background-image:url('${avatar}')">
+          <div class="tg-audio4__avatarOverlay"></div>
+          <div class="tg-audio4__avatarIcon"><div class="tg-audio4__playTri"></div></div>
+        </div>
+
+        <div class="tg-audio4__right">
+          <div class="tg-audio4__waveRow">
+            <div class="tg-audio4__time">00:00</div>
+
+            <div class="tg-audio4__waveWrap" aria-label="Seek">
+              <canvas class="tg-audio4__canvas"></canvas>
+              <canvas class="tg-audio4__canvasPlayed"></canvas>
+              <div class="tg-audio4__playhead"></div>
+              <div class="tg-audio4__stamp">00:00</div>
+            </div>
+          </div>
+
+          <div class="tg-audio4__under">
+            <div class="tg-audio4__text">
+              <div class="tg-audio4__title">${title}</div>
+              <div class="tg-audio4__subtitle">${subtitle}</div>
+            </div>
+
+            <div class="tg-audio4__speed" aria-label="Speed">
+              <button type="button" data-rate="1" class="is-active">1x</button>
+              <button type="button" data-rate="1.5">1.5x</button>
+              <button type="button" data-rate="2">2x</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const audio = host.querySelector("audio");
+      const avatarBtn = host.querySelector(".tg-audio4__avatarBtn");
+      const timeEl = host.querySelector(".tg-audio4__time");
+      const wrap = host.querySelector(".tg-audio4__waveWrap");
+      const canvas = host.querySelector(".tg-audio4__canvas");
+      const canvasPlayed = host.querySelector(".tg-audio4__canvasPlayed");
+      const playhead = host.querySelector(".tg-audio4__playhead");
+      const stamp = host.querySelector(".tg-audio4__stamp");
+      const speedBtns = [...host.querySelectorAll(".tg-audio4__speed button")];
+
+      let peaks;
+      try { peaks = await decodePeaksFromUrl(src, BARS); }
+      catch { peaks = fixedPeaks(BARS, 7); }
+
+      const updateUI = () => {
+        const cur = audio.currentTime || 0;
+        timeEl.textContent = fmt(cur);
+
+        const dur = audio.duration || 0;
+        const p = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
+        const pct = (p * 100).toFixed(3) + "%";
+
+        canvasPlayed.style.clipPath = `inset(0 ${100 - p*100}% 0 0)`;
+        playhead.style.left = pct;
+
+        stamp.textContent = fmt(cur);
+        stamp.style.left = pct;
+
+        const rect = wrap.getBoundingClientRect();
+        const x = p * rect.width;
+        const pad = 30;
+        if (x < pad) stamp.style.transform = "translateX(0)";
+        else if (x > rect.width - pad) stamp.style.transform = "translateX(-100%)";
+        else stamp.style.transform = "translateX(-50%)";
+      };
+
+      const redraw = () => {
+        drawWaveFullWidth(canvas, peaks, { played:false });
+        drawWaveFullWidth(canvasPlayed, peaks, { played:true });
+        updateUI();
+      };
+
+      const seekByClientX = (clientX) => {
+        const rect = wrap.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const p = rect.width ? (x / rect.width) : 0;
+        if (isFinite(audio.duration) && audio.duration > 0) audio.currentTime = p * audio.duration;
+        updateUI();
+      };
+
+      let dragging = false;
+
+      wrap.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        host.classList.add("is-dragging");
+        wrap.setPointerCapture?.(e.pointerId);
+        seekByClientX(e.clientX);
+      });
+
+      wrap.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        seekByClientX(e.clientX);
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        host.classList.remove("is-dragging");
+        try { wrap.releasePointerCapture?.(e.pointerId); } catch(_) {}
+      });
+
+      const toggle = async () => {
+        if (audio.paused) {
+          stopAllExcept(host);
+          try { await audio.play(); host.classList.add("is-playing"); } catch(_) {}
+        } else {
+          audio.pause();
+          host.classList.remove("is-playing");
+        }
+        updateUI();
+      };
+
+      avatarBtn.addEventListener("click", toggle);
+      avatarBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+      });
+
+      speedBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          speedBtns.forEach(x => x.classList.remove("is-active"));
+          b.classList.add("is-active");
+          audio.playbackRate = parseFloat(b.dataset.rate) || 1;
+        });
+      });
+
+      audio.addEventListener("loadedmetadata", updateUI);
+      audio.addEventListener("timeupdate", updateUI);
+      audio.addEventListener("ended", () => {
+        host.classList.remove("is-playing");
+        audio.currentTime = 0;
+        updateUI();
+      });
+      audio.addEventListener("pause", () => { host.classList.remove("is-playing"); updateUI(); });
+      audio.addEventListener("play",  () => { host.classList.add("is-playing"); updateUI(); });
+
+      const ro = new ResizeObserver(() => redraw());
+      ro.observe(wrap);
+
+      redraw();
+      host._tg4 = { audio, redraw, updateUI };
+    });
+  })();
+  </script>
 
 </body>
 </html>
